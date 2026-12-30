@@ -1,0 +1,26 @@
+name: Publicar
+
+# Each version arrives in its own temporary branch, publicar/<version>.
+on:
+  push:
+    branches: ["publicar/**"]
+
+concurrency: publicar
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ./publicar.sh
+      # The APK already is in the release.
+      - run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH"
